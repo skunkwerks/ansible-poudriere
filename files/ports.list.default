@@ -1,0 +1,4 @@
+# ansible managed [role default]
+ports-mgmt/pkg
+devel/ccache
+devel/git-lite

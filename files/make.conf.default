@@ -1,0 +1,29 @@
+# ansible managed [role default]
+BATCH=yes
+DEVELOPER=yes
+PROXYDEPS_FATAL=yes
+KEEP_OLD_PACKAGES=yes
+USE_TMPFS=all
+TMPFS_LIMIT=4
+WRKDIRPREFIX=/tmp
+# required for optimum performance
+CCACHE_DIR=/var/cache/ccache
+# example on applying port-specific settings during builds - use sparingly
+# Erlang/OTP with DTrace
+.if ${.CURDIR:M*/lang/erlang*}
+STRIP=
+WITH_CTF=1
+CFLAGS+=-fno-omit-frame-pointer
+CFLAGS+=-g
+.endif
+# some ports require acceptance of licenses before building
+LICENSES_ACCEPTED+=APACHE20 BSD2CLAUSE BSD3CLAUSE CDDL EPL GPLv2+ LGPL2+ LGPLV3 MIT MPL MPL20 NONE
+# enable our custom ports category
+# VALID_CATEGORIES+=local
+# OpenSSL avoidance
+# DEFAULT_VERSIONS+=ssl=libressl
+# OPTIONS_UNSET= GSSAPI_BASE
+# OPTIONS_SET=   GSSAPI_MIT
+# postgresql 10 is supported until 2022
+# https://www.postgresql.org/support/versioning/
+# DEFAULT_VERSIONS+=pgsql=10.6

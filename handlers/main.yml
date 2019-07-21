@@ -1,0 +1,16 @@
+---
+- name: restart poudriere
+  service:
+    name: poudriered
+    state: restarted
+
+- name: launch poudriere builders
+  command: >
+    /usr/bin/nice -n 18
+    /usr/sbin/idprio 29
+    /usr/local/bin/poudriere
+    bulk
+    -j {{ item.name }}
+    -f /usr/local/etc/poudriere.d/ports.list
+  loop: "{{ poudriere_builders }}"
+  when: inventory_hostname in groups.poudriere

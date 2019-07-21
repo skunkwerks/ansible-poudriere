@@ -1,0 +1,19 @@
+---
+# defaults for poudriere
+# mandatory
+poudriere_zpool:          "zroot"
+poudriere_ports_repo:     "https://github.com/freebsd/freebsd-ports"
+# mandatory and must be set by user
+poudriere_pkg_key:        ""
+poudriere_pkg_server:     ""
+poudriere_pkg_url:        ""
+# optional
+poudriere_ports_list:     "ports.list.default"
+poudriere_ports_options:  "/dev/null"
+poudriere_freebsd_mirror: "https://ftp.freebsd.org/"
+poudriere_poudriere_conf: "templates/poudriere.conf.j2.default"
+poudriere_make_conf:      "files/make.conf.default"
+poudriere_builders:
+    - { name: '12_0_amd64', version: '12.0-RELEASE' }
+# size for ccache in GiB
+ccache_size:              "5.0"

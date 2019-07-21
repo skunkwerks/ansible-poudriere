@@ -1,0 +1,23 @@
+---
+- name: push out pkg build lists
+  copy:
+    src: "files/{{ poudriere_ports_list }}"
+    dest: "/usr/local/etc/poudriere.d/ports.list"
+  notify: launch poudriere builders
+  tags:
+    - build_pkgs
+    - poudriere
+    - pkg_list
+    - pkg
+
+- name: push out port options
+  synchronize:
+    src: "{{ poudriere_ports_options }}"
+    dest: "/usr/local/etc/poudriere.d/options/"
+    delete: yes
+    recursive: yes
+  notify: launch poudriere builders
+  tags:
+    - build_pkgs
+    - poudriere
+    - options

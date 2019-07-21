@@ -1,0 +1,131 @@
+---
+- name: install packages
+  pkgng:
+    state: present
+    name:
+      - ports-mgmt/poudriere-devel
+      - ports-mgmt/dialog4ports
+      - devel/ccache
+      - devel/git-lite
+  notify: restart poudriere
+  tags:
+    - pkg
+    - poudriere
+    - setup
+
+- name: create zfs dataset for ccache
+  zfs:
+    name: "{{ poudriere_zpool }}/var/cache/ccache"
+    state: present
+    createparent: false
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - zfs
+    - ccache
+    - setup
+
+- name: configure ccache
+  copy:
+    content: |
+      max_size = {{ ccache_size }}G
+    dest: "/var/cache/ccache/ccache.conf"
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - ccache
+    - setup
+
+- name: deploy poudriere template
+  template:
+    src: "{{ poudriere_poudriere_conf }}"
+    dest: /usr/local/etc/poudriere.conf
+    mode: 0640
+    owner: root
+    group: wheel
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - config
+
+- name: set make.conf options
+  copy:
+    src: "{{ poudriere_make_conf }}"
+    dest: "/usr/local/etc/poudriere.d/make.conf"
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - config
+
+- name: link /etc/make.conf to poudriere version
+  file:
+    src: /usr/local/etc/poudriere.d/make.conf
+    dest: /etc/make.conf
+    state: link
+    force: yes
+  tags:
+    - poudriere
+    - config
+
+- name: create mountpoint for poudriere
+  file:
+    state: directory
+    path: "/usr/local/poudriere"
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - setup
+
+- name: create builder jails
+  command: >
+    /usr/local/bin/poudriere
+    jail -c
+    -K GENERIC
+    -j {{ item.name }}
+    -v {{ item.release }}
+    -a amd64
+  args:
+    creates: "/usr/local/poudriere/jails/{{ item.name }}"
+  loop: "{{ poudriere_builders }}"
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - config
+
+- name: create ports tree mountpoint
+  command: >
+    /usr/local/bin/poudriere ports
+    -c -F -f none
+    -M /usr/ports
+    -m git -n default
+  args:
+    creates: /usr/local/etc/poudriere.d/ports/default/created_fs
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - config
+
+- name: clone ports repo
+  git:
+    repo: "{{ poudriere_ports_repo }}"
+    dest: /usr/ports
+    force: yes
+    umask: "027"
+  become: no
+  notify: restart poudriere
+  no_log: true # bumping the tree produces a very large diff output
+  tags:
+    - poudriere
+    - config
+
+- name: create zfs dataset for distfiles
+  zfs:
+    name: "{{ poudriere_zpool }}/usr/ports/distfiles"
+    state: present
+    createparent: false
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - zfs
+    - setup
+

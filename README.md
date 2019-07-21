@@ -40,11 +40,14 @@ Example Playbook
 
   vars:
     # mandatory
+    # the repo to clone your package source tree from
     poudriere_ports_repo:     "https://github.com/freebsd/freebsd-ports"
-    poudriere_pkg_server:     "pkg.freebsd.org"
-    poudriere_pkg_url:        "https://{{ poudriere_pkg_url }}/"
-    # created on first run if not present
-    poudriere_signing_key:    "files/poudriere/signing.key"
+    # the name of the key to use for signing and verifying packages
+    poudriere_pkg_key:        "my.org"
+    # this name is used to ensure reproducible build across servers
+    poudriere_pkg_server:     "a.big.server.org"
+    # the url of the package build server for viewing logs
+    poudriere_pkg_url:        "http://{{ poudriere_pkg_server }}/poudriere"
     # optional, copy from role *.default files
     # poudriere_poudriere_conf: "templates/poudriere.conf.j2"
     # most likely customise this to auto-accept licenses or ot
