@@ -105,6 +105,20 @@
     - poudriere
     - config
 
+- name: bootstrap git clone from public FreeBSD tree for speed
+  git:
+    repo: "https://github.com/freebsd/freebsd-ports"
+    dest: /usr/ports
+    force: yes
+    umask: "027"
+  become: no
+  notify: restart poudriere
+  no_log: true # bumping the tree produces a very large diff output
+  tags:
+    - poudriere
+    - clone
+    - config
+
 - name: clone ports repo
   git:
     repo: "{{ poudriere_ports_repo }}"
@@ -116,6 +130,7 @@
   no_log: true # bumping the tree produces a very large diff output
   tags:
     - poudriere
+    - clone
     - config
 
 - name: create zfs dataset for distfiles
