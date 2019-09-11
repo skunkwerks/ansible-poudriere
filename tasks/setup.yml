@@ -109,6 +109,7 @@
   git:
     repo: "https://github.com/freebsd/freebsd-ports"
     dest: /usr/ports
+    update: no
     force: yes
     umask: "027"
   become: no
