@@ -38,7 +38,7 @@
     openssl
     rsa
     -pubout
-    -in "/usr/local/etc/ssl/keys/{{ poudriere_pkg_key }}.cert"
+    -in "/usr/local/etc/ssl/keys/{{ poudriere_pkg_key }}.key"
     -out "/usr/local/etc/ssl/certs/{{ poudriere_pkg_key }}.cert"
   args:
     creates: "/usr/local/etc/ssl/certs/{{ poudriere_pkg_key }}.cert"
