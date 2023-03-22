@@ -6,7 +6,7 @@
       - ports-mgmt/poudriere-devel
       - ports-mgmt/dialog4ports
       - devel/ccache
-      - devel/git-lite
+      - devel/git
   notify: restart poudriere
   tags:
     - pkg
