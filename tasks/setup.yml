@@ -13,11 +13,23 @@
     - poudriere
     - setup
 
-- name: create zfs dataset for ccache
+- name: create non-mountable zfs dataset for /var/cache
+  zfs:
+    name: "{{ poudriere_zpool }}/var/cache"
+    state: present
+    extra_zfs_properties:
+      canmount: off
+  notify: restart poudriere
+  tags:
+    - poudriere
+    - zfs
+    - ccache
+    - setup
+
+- name: create zfs dataset for /var/cache/ccache
   zfs:
     name: "{{ poudriere_zpool }}/var/cache/ccache"
     state: present
-    createparent: false
   notify: restart poudriere
   tags:
     - poudriere
@@ -138,7 +150,6 @@
   zfs:
     name: "{{ poudriere_zpool }}/usr/ports/distfiles"
     state: present
-    createparent: false
   notify: restart poudriere
   tags:
     - poudriere
