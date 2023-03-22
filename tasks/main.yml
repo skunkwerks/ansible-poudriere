@@ -1,5 +1,5 @@
 ---
-- include: setup.yml
-- include: jobs.yml
-- include: daemon.yml
-- include: security.yml
+- import_tasks: setup.yml
+- import_tasks: jobs.yml
+- import_tasks: daemon.yml
+- import_tasks: security.yml
