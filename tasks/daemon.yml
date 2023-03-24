@@ -14,10 +14,7 @@
     owner: root
     group: wheel
   notify: restart poudriere
-  tags:
-  - poudriere
-  - config
-  - daemon
+  tags: poudriere, config, daemon
 
 - name: enable daemon
   copy:
@@ -27,7 +24,14 @@
     owner: root
     group: wheel
   notify: restart poudriere
-  tags:
-  - poudriere
-  - config
-  - daemon
+  tags: poudriere, config, daemon
+
+- name: enable nginx
+  copy:
+    content: nginx_enable={{ poudriere_webserver }}
+    dest: /etc/rc.conf.d/nginx
+    mode: 0640
+    owner: root
+    group: wheel
+  notify: restart nginx
+  tags: poudriere, config, daemon, nginx

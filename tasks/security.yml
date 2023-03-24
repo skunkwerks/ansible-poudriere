@@ -7,9 +7,7 @@
   loop:
     - { name: 'keys',   mode: '0750' }
     - { name: 'certs',  mode: '0755' }
-  tags:
-    - poudriere
-    - security
+  tags: poudriere, security
 
 - name: create RSA signing key
   command: |
@@ -19,9 +17,7 @@
     4096
   args:
     creates: "/usr/local/etc/ssl/keys/{{ poudriere_pkg_key }}.key"
-  tags:
-    - poudriere
-    - security
+  tags: poudriere, security
 
 - name: secure RSA signing key
   file:
@@ -29,9 +25,7 @@
     mode: "0400"
     owner: root
     group: wheel
-  tags:
-    - poudriere
-    - security
+  tags: poudriere, security
 
 - name: derive RSA public cert
   command: |
@@ -43,15 +37,11 @@
   args:
     creates: "/usr/local/etc/ssl/certs/{{ poudriere_pkg_key }}.cert"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - security
+  tags: poudriere, security
 
 - name: retrieve RSA public cert to deploy to pkg clients
   fetch:
     src: "/usr/local/etc/ssl/certs/{{ poudriere_pkg_key }}.cert"
     dest: files/poudriere/{{ poudriere_pkg_key }}.cert
     flat: yes
-  tags:
-    - poudriere
-    - security
+  tags: poudriere, security

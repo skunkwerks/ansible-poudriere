@@ -7,11 +7,9 @@
       - ports-mgmt/dialog4ports
       - devel/ccache
       - devel/git
+      - www/nginx
   notify: restart poudriere
-  tags:
-    - pkg
-    - poudriere
-    - setup
+  tags: pkg, poudriere, setup
 
 - name: create non-mountable zfs dataset for /var/cache
   zfs:
@@ -19,23 +17,19 @@
     state: present
     extra_zfs_properties:
       canmount: off
+      mountpoint: "/var/cache"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - zfs
-    - ccache
-    - setup
+  tags: poudriere, zfs, ccache, setup, distfiles
 
-- name: create zfs dataset for /var/cache/ccache
+- name: create zfs datasets for cache items
   zfs:
-    name: "{{ poudriere_zpool }}/var/cache/ccache"
+    name: '{{ item }}'
     state: present
+  loop:
+    - "{{ poudriere_zpool }}/var/cache/ccache"
+    - "{{ poudriere_zpool }}/var/cache/distfiles"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - zfs
-    - ccache
-    - setup
+  tags: poudriere, zfs, ccache, setup, distfiles
 
 - name: configure ccache
   copy:
@@ -43,10 +37,7 @@
       max_size = {{ ccache_size }}G
     dest: "/var/cache/ccache/ccache.conf"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - ccache
-    - setup
+  tags: poudriere, ccache, setup
 
 - name: deploy poudriere template
   template:
@@ -56,18 +47,14 @@
     owner: root
     group: wheel
   notify: restart poudriere
-  tags:
-    - poudriere
-    - config
+  tags: poudriere, config
 
 - name: set make.conf options
   copy:
     src: "{{ poudriere_make_conf }}"
     dest: "/usr/local/etc/poudriere.d/make.conf"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - config
+  tags: poudriere - config
 
 - name: link /etc/make.conf to poudriere version
   file:
@@ -75,18 +62,14 @@
     dest: /etc/make.conf
     state: link
     force: yes
-  tags:
-    - poudriere
-    - config
+  tags: poudriere, config
 
 - name: create mountpoint for poudriere
   file:
     state: directory
     path: "/usr/local/poudriere"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - setup
+  tags: poudriere, setup
 
 - name: create builder jails
   command: >
@@ -100,22 +83,18 @@
     creates: "/usr/local/poudriere/jails/{{ item.name }}"
   loop: "{{ poudriere_builders }}"
   notify: restart poudriere
-  tags:
-    - poudriere
-    - config
+  tags: poudriere, config
 
 - name: create ports tree mountpoint
   command: >
     /usr/local/bin/poudriere ports
     -c -F -f none
     -M /usr/ports
-    -m git -n default
+    -m git+https -n default
   args:
     creates: /usr/local/etc/poudriere.d/ports/default/created_fs
   notify: restart poudriere
-  tags:
-    - poudriere
-    - config
+  tags: poudriere, config
 
 - name: bootstrap git clone from public FreeBSD tree for speed
   git:
@@ -127,10 +106,7 @@
   become: no
   notify: restart poudriere
   no_log: true # bumping the tree produces a very large diff output
-  tags:
-    - poudriere
-    - clone
-    - config
+  tags: poudriere, clone, config
 
 - name: clone ports repo
   git:
@@ -141,18 +117,17 @@
   become: no
   notify: restart poudriere
   no_log: true # bumping the tree produces a very large diff output
-  tags:
-    - poudriere
-    - clone
-    - config
+  tags: poudriere, clone, config
 
-- name: create zfs dataset for distfiles
-  zfs:
-    name: "{{ poudriere_zpool }}/usr/ports/distfiles"
-    state: present
-  notify: restart poudriere
-  tags:
-    - poudriere
-    - zfs
-    - setup
+- name: deploy default nginx config
+  template:
+    src: "{{ poudriere_nginx_conf }}"
+    dest: "{{ poudriere_nginx_location }}"
+  notify: restart nginx
+  tags: poudriere, config, nginx
 
+- name: create directory for storing poudriere-images
+  file:
+    state: directory
+    path: "/usr/local/poudriere/images"
+  tags: poudriere, config, nginx

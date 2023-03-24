@@ -4,6 +4,11 @@
     name: poudriered
     state: restarted
 
+- name: restart nginx
+  service:
+    name: nginx
+    state: restarted
+
 - name: launch poudriere builders
   command: >
     /usr/bin/nice -n 18

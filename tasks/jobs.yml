@@ -4,11 +4,7 @@
     src: "files/{{ poudriere_ports_list }}"
     dest: "/usr/local/etc/poudriere.d/ports.list"
   notify: launch poudriere builders
-  tags:
-    - build_pkgs
-    - poudriere
-    - pkg_list
-    - pkg
+  tags: build_pkgs, poudriere, pkg_list, pkg
 
 - name: push out port options
   synchronize:
@@ -17,7 +13,4 @@
     delete: yes
     recursive: yes
   notify: launch poudriere builders
-  tags:
-    - build_pkgs
-    - poudriere
-    - options
+  tags: build_pkgs, poudriere, options
